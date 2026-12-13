@@ -9,7 +9,7 @@
 App de controle de gastos mensais, simples e bonito, feito para quem recebe salário,
 paga fatura de cartão e às vezes empresta dinheiro para alguém.
 
-[**⬇️ Baixar o APK para Android**](../../releases/latest) · Código aberto (MIT) · Funciona sem internet
+[**⬇️ Baixar o APK para Android**](../../releases/latest) · [**🌐 Abrir no navegador**](https://alannxd.github.io/sobra/) · Código aberto (MIT) · Funciona sem internet
 
 <img src="docs/inicio.jpg" width="260" alt="Tela inicial do Sobra"> &nbsp; <img src="docs/graficos.jpg" width="260" alt="Tela de gráficos do Sobra">
 
@@ -36,6 +36,16 @@ paga fatura de cartão e às vezes empresta dinheiro para alguém.
 3. O Play Protect pode avisar que o app não é conhecido. É normal para apps fora da Play Store: toque em **Instalar assim mesmo**.
 
 Requer Android 7.0 ou mais novo. O app não pede acesso à internet para funcionar e não envia seus dados para lugar nenhum.
+
+## Usar no navegador (iPhone, PC ou Android)
+
+Abra **https://alannxd.github.io/sobra/**. Dá para instalar como app:
+
+- **iPhone (Safari):** botão Compartilhar → **Adicionar à Tela de Início**.
+- **Android (Chrome):** menu ⋮ → **Instalar app**.
+- **PC (Chrome ou Edge):** ícone de instalar na barra de endereço.
+
+Depois de aberto uma vez, funciona sem internet. Os dados ficam só naquele navegador.
 
 ## Como o projeto é organizado
 
