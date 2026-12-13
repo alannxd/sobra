@@ -19,6 +19,7 @@ paga fatura de cartão e às vezes empresta dinheiro para alguém.
 
 - **Sobra do mês:** entradas menos faturas e contas, com um anel mostrando quanto da renda já está comprometido e quanto já foi pago.
 - **Salário dividido:** recebe dia 20 e dia 5 do mês seguinte? Marque “Cai no mês seguinte” e o dinheiro do dia 5 paga as contas do mês anterior.
+- **Fatura conta no mês do gasto:** gastou em dezembro e a fatura vence em janeiro? Lance em dezembro com “Vence no mês seguinte”: ela entra na conta de dezembro e aparece nos vencimentos de janeiro.
 - **Faturas de cartão, contas fixas e parcelas:** contas que se repetem aparecem sozinhas todo mês; compras parceladas mostram 3/10, 4/10…
 - **Dinheiro a receber:** registre para quem você emprestou e veja quem está atrasado.
 - **Próximos vencimentos:** o que vence nos próximos 7 dias, com destaque para o que já venceu.
@@ -62,9 +63,9 @@ Depois de aberto uma vez, funciona sem internet. Os dados ficam só naquele nave
 Precisa do Windows com PowerShell, JDK 17+ e do Android SDK (platform `android-36` e build-tools `36.1.0`) em `%LOCALAPPDATA%\Android\Sdk`. Não usa Gradle.
 
 ```powershell
-.\ferramentas\sincronizar.ps1
+powershell -ExecutionPolicy Bypass -File .\ferramentas\sincronizar.ps1
 cd sobra-android
-.\build.ps1 -Versao 1 -Nome 1.0
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Versao 1 -Nome 1.0
 ```
 
 Na primeira vez o script cria uma chave de assinatura em `sobra-android/assinatura/` (ela fica fora do Git). Guarde essa pasta: atualizações precisam ser assinadas com a mesma chave.
