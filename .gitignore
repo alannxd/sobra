@@ -1,0 +1,15 @@
+# Chave de assinatura do APK: NUNCA publicar
+sobra-android/assinatura/
+*.keystore
+*.jks
+senha.txt
+
+# Saídas de compilação (o APK vai nas Releases)
+sobra-android/build/
+*.apk
+*.idsig
+
+# Ambiente local
+.claude/
+Thumbs.db
+.DS_Store
