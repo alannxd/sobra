@@ -41,8 +41,8 @@ r.dataset.acc=p.acc||'rosa';if(p.priv)r.classList.add('priv');if(p.calm)r.classL
 /* ===== base, sem barras de rolagem visíveis ===== */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
 *::-webkit-scrollbar{display:none;width:0;height:0}
-html{background:var(--bg);overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;min-height:100dvh;transition:background .3s}
+html{background:var(--bg);overflow-x:hidden;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;transition:background .3s}
 h1,h2,h3,.num{font-family:var(--d);font-weight:600;letter-spacing:-.01em}
 h2{font-size:18px;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
@@ -388,6 +388,13 @@ form.f,.fpad{padding:16px 20px 20px;display:grid;gap:14px}
 .swatches button{width:38px;height:38px;border-radius:50%;border:0;background:var(--s);transition:box-shadow .2s,transform .25s var(--spring)}
 .swatches button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--s);transform:scale(1.08)}
 .preview{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--card2)}
+.spart{border:1.5px solid var(--line);border-radius:18px;padding:12px 14px 14px;display:grid;gap:10px;transition:opacity .25s}
+.spart>b{font-size:13px;color:var(--soft);font-weight:700}
+.sres{background:var(--card2);border-radius:16px;padding:12px 14px;font-size:14px;display:grid;gap:3px}
+.sres .r{display:flex;justify-content:space-between;gap:10px}.sres .r span:first-child{color:var(--soft)}
+.sres .r.t{font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:15px}
+.sres .r.t span:first-child{color:var(--ink)}
+.sres .val{font-size:14px}.sres .r.t .val{font-size:17px;color:var(--ok)}
 .preview b{font-weight:700}
 .chklist{list-style:none;margin:0;padding:0;max-height:46dvh;overflow:auto}
 .chklist label{display:flex!important;grid-template-columns:none;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink)!important;font-size:15px!important}
@@ -537,12 +544,53 @@ form.f,.fpad{padding:16px 20px 20px;display:grid;gap:14px}
     <div id="w-cat"><label style="margin-bottom:6px">Categoria</label><div class="catchips" id="catchips"></div></div>
     <label class="switch" id="w-rec"><span id="recL">Repete todo mês</span><input type="checkbox" id="rec" role="switch"></label>
     <label class="switch" id="w-prox"><span><span id="proxL">Cai no mês seguinte</span><small id="proxS">Ex.: o restante que cai dia 5 de janeiro paga as contas de dezembro</small></span><input type="checkbox" id="prox" role="switch"></label>
+    <label class="switch" id="w-saiu"><span>Saiu do meu saldo<small>Desconta o valor emprestado da sobra do mês do empréstimo</small></span><input type="checkbox" id="saiu" role="switch"></label>
     <div class="reveal" id="w-parc"><div><label>Em quantas vezes? (1 = à vista)<input id="parc" type="number" min="1" max="72" value="1" inputmode="numeric"></label></div></div>
     <label id="w-motivo">Observação (opcional)<input id="motivo" autocomplete="off" maxlength="60"></label>
     <div class="acts">
       <button type="button" class="btn del hidden" id="delbtn">Apagar</button>
       <button type="button" class="btn" id="cancel">Cancelar</button>
       <button type="submit" class="btn p" id="save">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sdlg" aria-label="Meu salário">
+  <div class="grab"></div>
+  <form class="f" id="sform" novalidate>
+    <div class="fhead"><span class="ico"><i data-lucide="wallet">•</i></span><h2>Meu salário</h2></div>
+    <div class="seg" id="smodo"><button type="button" data-m="liq" class="on">Sei meu líquido</button><button type="button" data-m="bruto">Calcular pelo bruto (CLT)</button></div>
+    <div id="s-bruto" class="hidden" style="display:grid;gap:14px">
+      <label>Salário bruto (o do contrato)<span class="money-in"><input id="sbruto" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
+      <div class="two">
+        <label>Dependentes<input id="sdep" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+        <label>Outros descontos<span class="money-in sm"><input id="soutros" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
+      </div>
+      <label class="switch"><span>Vale-transporte<small>Desconta 6% do salário, se você usa</small></span><input type="checkbox" id="svt" role="switch"></label>
+    </div>
+    <label class="switch"><span id="sduasL">Recebo em duas partes<small id="sduasS">Ex.: um vale no dia 20 e o resto no dia 5</small></span><input type="checkbox" id="sduas" role="switch"></label>
+    <div class="spart" id="sp1">
+      <b>1ª parte · adiantamento (vale)</b>
+      <div class="two">
+        <label id="sv1w">Valor<span class="money-in sm"><input id="sv1" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
+        <label id="spctw" class="hidden">% do bruto<input id="spct" type="number" min="1" max="100" value="40" inputmode="numeric"></label>
+        <label>Dia que cai<input id="sd1" type="number" min="1" max="31" value="20" inputmode="numeric"></label>
+      </div>
+    </div>
+    <div class="spart">
+      <b id="sp2t">Salário</b>
+      <div class="two">
+        <label id="sv2w"><span id="sv2L">Valor que cai na conta</span><span class="money-in sm"><input id="sv2" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
+        <label>Dia que cai<input id="sd2" type="number" min="1" max="31" value="5" inputmode="numeric"></label>
+      </div>
+      <label class="switch"><span>Cai no mês seguinte<small>Ex.: o salário do dia 5 de janeiro paga as contas de dezembro</small></span><input type="checkbox" id="sprox" role="switch" checked></label>
+    </div>
+    <label>Começa em<input id="smes" type="month"></label>
+    <div class="sres" id="sres"></div>
+    <p class="note" id="snote" style="margin:0"></p>
+    <div class="acts">
+      <button type="button" class="btn" id="scancel">Cancelar</button>
+      <button type="submit" class="btn p" id="ssave">Salvar salário</button>
     </div>
   </form>
 </dialog>
@@ -670,14 +718,23 @@ function inMonth(it,m){
   const n=it.parc>1?it.parc:1,d=diff(it.mes,m);return d>=0&&d<n;
 }
 const key=(it,m)=>it.rec||it.parc>1?m:it.mes;
-const isDone=(it,m)=>(it.pagos||[]).includes(key(it,m));
+/* empréstimos: mes = mês do empréstimo (com "paga no mês seguinte") ou mês combinado para pagar */
+const payM=it=>it.prox?shift(it.mes,1):it.mes;
+const recM=it=>it.recEm||((it.pagos||[]).includes(it.mes)?payM(it):null); // mês em que o dinheiro voltou
+const isDone=(it,m)=>it.kind==='receber'?!!recM(it):(it.pagos||[]).includes(key(it,m));
+function inRec(it,m){const pm=payM(it),rm=recM(it);
+  if(m===it.mes||m===pm||m===rm)return true;
+  return !rm&&diff(pm,m)>0&&diff(m,TODAY)>=0}  // atrasado: acompanha até o mês atual
 const sum=a=>a.reduce((s,i)=>s+(+i.valor||0),0);
 function month(m){
-  const vis=data().filter(it=>inMonth(it,m));
+  const all=data();
+  const vis=all.filter(it=>it.kind==='receber'?inRec(it,m):inMonth(it,m));
   const by=k=>vis.filter(i=>i.kind===k).sort((a,b)=>((a.dia||32)+(a.prox?40:0))-((b.dia||32)+(b.prox?40:0))||b.valor-a.valor);
   const E=by('entrada'),C=by('cartao'),G=by('gasto'),R=by('receber');
-  const tE=sum(E),tC=sum(C),tG=sum(G),tS=tC+tG;
-  return{E,C,G,R,tE,tC,tG,tS,sobra:tE-tS};
+  const RR=all.filter(i=>i.kind==='receber'&&recM(i)===m),tRR=sum(RR);        // recebidos: viram saldo
+  const SA=all.filter(i=>i.kind==='receber'&&i.saiu&&i.mes===m),tSA=sum(SA);  // emprestados que saíram do saldo
+  const tE=sum(E)+tRR,tC=sum(C),tG=sum(G),tS=tC+tG+tSA;
+  return{E,C,G,R,tE,tC,tG,tS,tRR,tSA,sobra:tE-tS};
 }
 
 /* ---------- categorias ---------- */
@@ -764,11 +821,11 @@ function render(viewChanged){
 }
 
 function renderHome(){
-  const{E,C,G,R,tE,tC,tG,tS,sobra}=month(cur);
+  const{E,C,G,R,tE,tC,tG,tS,tRR,tSA,sobra}=month(cur);
   const pend=[...C,...G].filter(i=>!isDone(i,cur)),tP=sum(pend);
   const rOpen=R.filter(i=>!isDone(i,cur)),tR=sum(rOpen);
-  const owed=data().filter(i=>i.kind==='receber'&&!isDone(i,i.mes));
-  const late=owed.filter(i=>diff(i.mes,TODAY)>0);
+  const owed=data().filter(i=>i.kind==='receber'&&!recM(i));
+  const late=owed.filter(i=>diff(payM(i),TODAY)>0);
   $('sobraL').textContent=(sobra<0?'Vai faltar em ':'Sobra em ')+mname(cur).toLowerCase();
   if(tw.has($('sobra'))&&tw.get($('sobra'))!==Math.abs(sobra))bump($('sobra'));
   count($('sobra'),Math.abs(sobra));$('sobra').classList.toggle('neg',sobra<0);
@@ -780,15 +837,15 @@ function renderHome(){
   else if(tS)say='Tudo pago neste mês. Boa!';
   else say='Nenhuma conta neste mês ainda.';
   $('say').innerHTML=say;
-  const base=Math.max(tE,tS,1),segs=[tC,tG,Math.max(sobra,0)];
+  const base=Math.max(tE,tS,1),segs=[tC,tG+tSA,Math.max(sobra,0)];
   [...$('meter').children].forEach((el,i)=>{const f=segs[i]/base;el.style.flex=f>0?`${f} 1 0`:'0 0 0';el.style.display=f>0?'block':'none'});
-  $('legend').innerHTML=[['Cartões',tC,'var(--acc)'],['Contas',tG,'#ff9cc0'],['Sobra',Math.max(sobra,0),'var(--teal)']].map(s=>`<span style="--c:${s[2]}">${s[0]} ${M(s[1])}</span>`).join('');
+  $('legend').innerHTML=[['Cartões',tC,'var(--acc)'],[tSA?'Contas e empréstimos':'Contas',tG+tSA,'#ff9cc0'],['Sobra',Math.max(sobra,0),'var(--teal)']].map(s=>`<span style="--c:${s[2]}">${s[0]} ${M(s[1])}</span>`).join('');
   const pc=tE?Math.min(1,tS/tE):(tS?1:0),paid=tE?Math.min(pc,(tS-tP)/tE):0;
   $('ringC').style.strokeDashoffset=(314.16*(1-pc)).toFixed(1);
   $('ringP').style.strokeDashoffset=(314.16*(1-paid)).toFixed(1);
   count($('pct'),Math.round(tE?tS/tE*100:0),n=>Math.round(n)+'%');
   $('ringbox').setAttribute('aria-label',`${Math.round(pc*100)}% da renda comprometida, ${Math.round(paid*100)}% já pago`);
-  const kp=[['Entradas',tE,E.length?E.length+(E.length>1?' entradas':' entrada'):'nenhuma'],['Saídas',tS,'cartões + contas'],['Falta pagar',tP,pend.length?pend.length+' em aberto':'tudo pago',1],['Te devem',sum(owed),late.length?late.length+' atrasado'+(late.length>1?'s':''):(owed.length?owed.length+' pessoa'+(owed.length>1?'s':''):'ninguém')]];
+  const kp=[['Entradas',tE,tRR?'inclui '+brl(tRR)+' recebidos':E.length?E.length+(E.length>1?' entradas':' entrada'):'nenhuma'],['Saídas',tS,tSA?'inclui '+brl(tSA)+' emprestados':'cartões + contas'],['Falta pagar',tP,pend.length?pend.length+' em aberto':'tudo pago',1],['Te devem',sum(owed),late.length?late.length+' atrasado'+(late.length>1?'s':''):(owed.length?owed.length+' pessoa'+(owed.length>1?'s':''):'ninguém')]];
   if(!$('kpis').children.length)$('kpis').innerHTML=kp.map((k,i)=>`<div class="kpi${k[3]?' pk':''}"><div class="lbl">${k[0]}</div><div class="num money" id="k${i}">R$ 0,00</div><small id="ks${i}"></small></div>`).join('');
   kp.forEach((k,i)=>{count($('k'+i),k[1]);$('ks'+i).textContent=k[2]});
 
@@ -831,18 +888,22 @@ function growBars(host){requestAnimationFrame(()=>requestAnimationFrame(()=>host
 
 function list(k,arr){
   const el=$('l-'+k),c=K[k];
-  if(!arr.length){el.innerHTML=`<li class="empty${firstPaint?' in':''}"><div>${c.empty}<br><button data-add="${k}">${icon('plus','+')} ${c.cta}</button></div></li>`;return}
+  if(!arr.length){el.innerHTML=`<li class="empty${firstPaint?' in':''}"><div>${c.empty}<br><button ${k==='entrada'?'data-sal':`data-add="${k}"`}>${icon('plus','+')} ${c.cta}</button></div></li>`;return}
   el.innerHTML=arr.map((it,i)=>{
     const done=isDone(it,cur),bits=[];
     if(k==='entrada'&&it.prox){bits.push(it.dia?`cai dia ${it.dia} de ${mab(shift(cur,1))}`:`cai em ${mab(shift(cur,1))}`)}
-    else if(it.prox&&k!=='receber')bits.push(it.dia?`vence dia ${it.dia} de ${mab(shift(cur,1))}`:`vence em ${mab(shift(cur,1))}`);
+    else if(k==='receber'){const pm=payM(it),rm=recM(it);
+      if(rm)bits.push(rm===cur?'recebido neste mês':'recebido em '+mname(rm).toLowerCase());
+      else if(pm!==cur)bits.push(diff(pm,cur)<0?(it.dia?`vai pagar dia ${it.dia} de ${mab(pm)}`:`vai pagar em ${mab(pm)}`):'era para '+mname(pm).toLowerCase());
+      else if(it.dia)bits.push('combinado p/ dia '+it.dia)}
+    else if(it.prox)bits.push(it.dia?`vence dia ${it.dia} de ${mab(shift(cur,1))}`:`vence em ${mab(shift(cur,1))}`);
     else if(it.dia)bits.push((k==='entrada'?'cai dia ':k==='receber'?'combinado p/ dia ':'vence dia ')+it.dia);
     if(k==='gasto')bits.push(it.cat||'Outros');
     if(it.motivo)bits.push(it.motivo);
     let tags='';
     if(it.rec)tags+='<span class="tag">todo mês</span>';
     if(it.parc>1)tags+=`<span class="tag">${diff(it.mes,cur)+1}/${it.parc}</span>`;
-    if(k==='receber'&&!done&&diff(it.mes,TODAY)>0)tags+='<span class="tag late">atrasado</span>';
+    if(k==='receber'&&!done&&diff(payM(it),TODAY)>0)tags+='<span class="tag late">atrasado</span>';
     const an=firstPaint||fresh.has(it.id);
     return `<li class="${done?'done ':''}${an?'in':''}" style="--i:${i}" data-id="${esc(it.id)}">
       <button class="chk${done?' on':''}" data-act="tog" aria-pressed="${done}" aria-label="${c.done}: ${esc(it.nome)}" title="${c.done}">${ck}</button>
@@ -913,7 +974,7 @@ function renderCharts(){
   const avg=sum(R6.map(r=>({valor:r.b})))/6;
   const dp=prev.tS?(X.tS-prev.tS)/prev.tS:null;
   const top=catRows(X.G)[0];
-  const owed=data().filter(i=>i.kind==='receber'&&!isDone(i,i.mes));
+  const owed=data().filter(i=>i.kind==='receber'&&!recM(i));
   $('tiles').innerHTML=[
     {l:'Saídas em '+mname(cur).toLowerCase(),v:M(X.tS),dl:dp==null?'':`<div class="dl ${dp>0?'up':'down'}">${dp>0?'↑':'↓'} ${Math.abs(Math.round(dp*100))}% vs ${mname(shift(cur,-1)).toLowerCase()}</div>`},
     {l:'Média de saídas (6 meses)',v:M(avg),dl:`<div class="dl">por mês</div>`},
@@ -1027,9 +1088,10 @@ function openForm(k,it){
   $('w-motivo').classList.toggle('hidden',k!=='receber'&&k!=='gasto');
   $('motivo').placeholder=k==='receber'?'ex.: conserto do carro':'ex.: compra na loja X';
   $('w-rec').classList.toggle('hidden',k==='receber');
-  $('w-prox').classList.toggle('hidden',k==='receber');$('prox').checked=it?!!it.prox:k==='cartao';
-  $('proxL').textContent=k==='entrada'?'Cai no mês seguinte':'Vence no mês seguinte';
-  $('proxS').textContent=k==='entrada'?'Ex.: o restante que cai dia 5 de janeiro paga as contas de dezembro':k==='cartao'?'Ex.: gastos de dezembro com vencimento em janeiro. A fatura conta em dezembro, o mês em que você gastou.':'A conta é deste mês, mas o vencimento cai no mês seguinte. Ela conta no mês do gasto.';
+  $('prox').checked=it?!!it.prox:k==='cartao';
+  $('w-saiu').classList.toggle('hidden',k!=='receber');$('saiu').checked=!!(it&&it.saiu);
+  $('proxL').textContent=k==='entrada'?'Cai no mês seguinte':k==='receber'?'Paga no mês seguinte':'Vence no mês seguinte';
+  $('proxS').textContent=k==='receber'?'Ex.: emprestou em dezembro e a pessoa paga dia 10 de janeiro. O dinheiro conta em janeiro, quando volta para você.':k==='entrada'?'Ex.: o restante que cai dia 5 de janeiro paga as contas de dezembro':k==='cartao'?'Ex.: gastos de dezembro com vencimento em janeiro. A fatura conta em dezembro, o mês em que você gastou.':'A conta é deste mês, mas o vencimento cai no mês seguinte. Ela conta no mês do gasto.';
   $('diaL').textContent=k==='entrada'?'Dia que cai':k==='receber'?'Dia combinado':'Dia do vencimento';
   $('recL').textContent=k==='cartao'?'Mesmo valor todo mês':k==='entrada'?'Recebo todo mês':'Conta fixa (todo mês)';
   $('save').textContent=it?'Salvar alterações':c.save;
@@ -1042,10 +1104,12 @@ function openForm(k,it){
 function sync(){const r=$('rec').checked;
   $('w-parc').classList.toggle('shut',kind!=='gasto'||r);
   const px=$('prox').checked;
-  $('mesL').textContent=kind==='receber'?'Mês que vai pagar':kind==='entrada'?(px?(r?'Paga as contas a partir de':'Paga as contas de'):r?'A partir de':'Mês'):kind==='cartao'?(r?'Gastos a partir de':'Mês dos gastos'):(r?'A partir de':px?'Mês do gasto (1ª parcela)':'Mês (1ª parcela)');
-  $('diaL').textContent=kind==='entrada'?'Dia que cai':kind==='receber'?'Dia combinado':px?'Vencimento (mês seguinte)':'Dia do vencimento'}
+  $('mesL').textContent=kind==='receber'?(px?'Mês do empréstimo':'Mês que vai pagar'):kind==='entrada'?(px?(r?'Paga as contas a partir de':'Paga as contas de'):r?'A partir de':'Mês'):kind==='cartao'?(r?'Gastos a partir de':'Mês dos gastos'):(r?'A partir de':px?'Mês do gasto (1ª parcela)':'Mês (1ª parcela)');
+  $('diaL').textContent=kind==='entrada'?'Dia que cai':kind==='receber'?(px?'Dia combinado (mês seguinte)':'Dia combinado'):px?'Vencimento (mês seguinte)':'Dia do vencimento'}
 $('rec').addEventListener('change',sync);$('prox').addEventListener('change',sync);
-$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.textContent;$('nome').value=n;
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.textContent;
+  if(kind==='entrada'&&n==='Salário'&&!editing){closeD($('dlg')).then(openSal);return}
+  $('nome').value=n;
   if(kind==='gasto'){const m=CATMAP[n];if(m&&cats().some(c=>c.nome===m)){selCat=m;chips()}$('rec').checked=n!=='Mercado';sync()}
   if(kind==='entrada'){$('prox').checked=n==='Restante do salário';$('rec').checked=!['Freela','13º'].includes(n);if(n==='Adiantamento'&&!$('dia').value)$('dia').value=20;if(n==='Restante do salário'&&!$('dia').value)$('dia').value=5;sync()}
   [...$('sug').children].forEach(x=>x.classList.toggle('on',x===b));$('valor').focus()});
@@ -1061,11 +1125,13 @@ $('form').addEventListener('submit',e=>{
   it.rec=kind!=='receber'&&$('rec').checked;
   it.parc=kind==='gasto'&&!it.rec?Math.max(1,parseInt($('parc').value)||1):1;
   it.cat=kind==='gasto'?selCat:null;
-  it.prox=kind!=='receber'&&$('prox').checked;
+  it.prox=$('prox').checked;
+  it.saiu=kind==='receber'&&$('saiu').checked;
+  if(kind==='receber'&&editing){const rm=recM(editing);it.recEm=rm;it.pagos=[]}
   it.motivo=kind==='receber'||kind==='gasto'?$('motivo').value.trim()||null:null;
   fresh.add(it.id);
   closeD($('dlg')).then(()=>{store.save(it);
-    if(!inMonth(it,cur))flash('Salvo em '+mname(it.mes).toLowerCase(),null,()=>go(diff(cur,it.mes)));
+    if(!(it.kind==='receber'?inRec(it,cur):inMonth(it,cur)))flash('Salvo em '+mname(it.mes).toLowerCase(),null,()=>go(diff(cur,it.mes)));
     else if(!editing)flash(K[kind].added);
     checkLimit(it)});
 });
@@ -1088,6 +1154,81 @@ function chips(){
 $('catchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='chipnew'){openCat(null,true);return}
   selCat=b.dataset.cat;[...$('catchips').children].forEach(x=>x.classList.toggle('on',x===b));bump(b,1.08)});
+
+/* ---------- salário (líquido direto ou calculado pelo bruto, regras CLT 2026) ---------- */
+const TAB={ano:2026,
+  inss:[[1621.00,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]],
+  ir:[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]],
+  dep:189.59,simpl:607.20};
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+function calcInss(b){let s=0,prev=0;for(const[lim,al]of TAB.inss){if(b<=prev)break;s+=(Math.min(b,lim)-prev)*al;prev=lim}return r2(s)}
+function calcIr(b,inss,dep){
+  const base=b-Math.max(inss+dep*TAB.dep,TAB.simpl);if(base<=0)return 0;
+  const[,al,ded]=TAB.ir.find(f=>base<=f[0]);let ir=base*al-ded;
+  if(b<=5000)ir-=312.89;else if(b<=7350)ir-=978.62-0.133145*b;   // redução da Lei 15.270/2025
+  return r2(Math.max(0,ir))}
+function calcSal(b,dep,vt,outros,pct){
+  const inss=calcInss(b),ir=calcIr(b,inss,dep),vtv=vt?r2(b*.06):0,liq=r2(b-inss-ir-vtv-outros);
+  const adt=pct?r2(Math.min(liq,b*pct/100)):0;return{inss,ir,vt:vtv,outros,liq,adt,resto:r2(liq-adt)}}
+window.__calcSal=calcSal;
+let smodo='liq';
+function openSal(){
+  if(!store)return flash('Ainda carregando seus dados…');
+  smodo='liq';$('smes').value=cur;$('sduas').checked=false;$('sprox').checked=true;
+  ['sbruto','soutros','sv1','sv2'].forEach(i=>$(i).value='');$('sdep').value=0;$('svt').checked=false;$('spct').value=40;$('sd1').value=20;$('sd2').value=5;
+  sUpd();open($('sdlg'));
+}
+function sUpd(){
+  const br=smodo==='bruto',duas=$('sduas').checked;
+  [...$('smodo').children].forEach(b=>b.classList.toggle('on',b.dataset.m===smodo));
+  $('s-bruto').classList.toggle('hidden',!br);
+  $('sduasL').firstChild.textContent=br?'Recebo adiantamento (vale)':'Recebo em duas partes';
+  $('sduasS').textContent=br?'Comum: 40% do bruto no dia 20, sem descontos; o resto no 5º dia útil':'Ex.: um vale no dia 20 e o resto no dia 5';
+  $('sp1').classList.toggle('hidden',!duas);
+  $('sv1w').classList.toggle('hidden',br);$('spctw').classList.toggle('hidden',!br);
+  $('sv2w').classList.toggle('hidden',br);
+  $('sp2t').textContent=duas?'2ª parte · restante do salário':'Salário';
+  let html='',note='';
+  if(br){
+    const b=parseVal($('sbruto').value)||0,c=calcSal(b,Math.max(0,parseInt($('sdep').value)||0),$('svt').checked,parseVal($('soutros').value)||0,duas?(+$('spct').value||0):0);
+    const row=(l,v,neg)=>`<div class="r"><span>${l}</span><span class="val money">${neg&&v?'− ':''}${brl(v)}</span></div>`;
+    html=row('Salário bruto',b)+row('INSS',c.inss,1)+row('Imposto de Renda',c.ir,1)+(c.vt?row('Vale-transporte (6%)',c.vt,1):'')+(c.outros?row('Outros descontos',c.outros,1):'')+
+      `<div class="r t"><span>Líquido por mês</span><span class="val money">${brl(c.liq)}</span></div>`+
+      (duas?`<div class="r"><span>Dia ${+$('sd1').value||20}</span><span class="val money">${brl(c.adt)}</span></div><div class="r"><span>Dia ${+$('sd2').value||5}${$('sprox').checked?' do mês seguinte':''}</span><span class="val money">${brl(c.resto)}</span></div>`:'');
+    note=`Estimativa com as tabelas de INSS e IR de ${TAB.ano}${now.getFullYear()>TAB.ano?' (podem estar desatualizadas)':''}. Hora extra, faltas e benefícios mudam o valor: confira no holerite e ajuste depois, se precisar.`;
+  }else{
+    const v1=duas?(parseVal($('sv1').value)||0):0,v2=parseVal($('sv2').value)||0;
+    html=`<div class="r t"><span>Total por mês</span><span class="val money">${brl(v1+v2)}</span></div>`;
+    note='Use o valor que cai na conta, já com os descontos.';
+  }
+  const ja=month($('smes').value||cur).E.filter(i=>i.rec&&/sal[aá]rio|adiantamento/i.test(i.nome));
+  if(ja.length)note+=` Você já tem ${ja.length} entrada${ja.length>1?'s':''} de salário neste mês: as novas serão somadas a ${ja.length>1?'elas':'ela'}.`;
+  $('sres').innerHTML=html;$('snote').textContent=note;
+}
+$('smodo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;smodo=b.dataset.m;sUpd();bump(b,1.05)});
+$('sform').addEventListener('input',sUpd);$('sform').addEventListener('change',sUpd);
+$('scancel').addEventListener('click',()=>closeD($('sdlg')));
+$('sform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const duas=$('sduas').checked,mes=$('smes').value||cur,day=(id,d)=>{const n=parseInt($(id).value);return n>=1&&n<=31?n:d};
+  let v1=0,v2=0;
+  if(smodo==='bruto'){
+    const b=parseVal($('sbruto').value);if(!isFinite(b)||b<=0){$('sbruto').setCustomValidity('Digite o salário bruto, ex.: 3.000,00');$('sbruto').reportValidity();return}
+    const c=calcSal(b,Math.max(0,parseInt($('sdep').value)||0),$('svt').checked,parseVal($('soutros').value)||0,duas?(+$('spct').value||0):0);
+    if(c.liq<=0){flash('Os descontos passam o salário. Confira os valores.');return}
+    v1=c.adt;v2=duas?c.resto:c.liq;
+  }else{
+    v2=parseVal($('sv2').value);v1=duas?parseVal($('sv1').value):0;
+    if(duas&&!(v1>0)){$('sv1').setCustomValidity('Digite o valor da 1ª parte');$('sv1').reportValidity();return}
+    if(!(v2>0)){$('sv2').setCustomValidity('Digite o valor que cai na conta');$('sv2').reportValidity();return}
+  }
+  const mk2=(nome,valor,dia,prox)=>({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'entrada',nome,valor:r2(valor),dia,mes,rec:true,prox,pagos:[],criado:Date.now()});
+  const novos=duas?[mk2('Adiantamento',v1,day('sd1',20),false),mk2('Restante do salário',v2,day('sd2',5),$('sprox').checked)]:[mk2('Salário',v2,day('sd2',5),$('sprox').checked)];
+  closeD($('sdlg')).then(()=>{novos.forEach(n=>{fresh.add(n.id);store.save(n)});
+    if(cur!==mes&&diff(mes,cur)<0)flash('Salário salvo a partir de '+mname(mes).toLowerCase(),null,()=>go(diff(cur,mes)));
+    else flash(duas?`Salário salvo: ${brl(v1+v2)} por mês, em duas partes`:`Salário salvo: ${brl(v2)} por mês`)});
+});
+['sbruto','sv1','sv2'].forEach(i=>$(i).addEventListener('input',()=>$(i).setCustomValidity('')));
 
 /* ---------- editor de categoria ---------- */
 let cedit=null,cIcon='shapes',cCor=COLORS[0],fromForm=false;
@@ -1179,6 +1320,7 @@ $('lyes').addEventListener('click',()=>{
 /* ---------- cliques gerais ---------- */
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){setView(g.dataset.go);return}
+  if(e.target.closest('[data-sal]')){openSal();return}
   const a=e.target.closest('[data-add]');
   if(a){if(!store)return flash('Ainda carregando seus dados…');const k=a.dataset.add;
     if($('picker').open)closeD($('picker')).then(()=>openForm(k));else openForm(k);return}
@@ -1187,7 +1329,12 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#newcat')){openCat(null);return}
   const b=e.target.closest('[data-act]');if(!b||!store)return;
   const li=b.closest('li'),it=li&&items.find(x=>x.id===li.dataset.id);if(!it)return;
-  if(b.dataset.act==='tog'){
+  if(b.dataset.act==='tog'&&it.kind==='receber'){
+    const on=!recM(it);b.classList.toggle('on',on);b.classList.add('pop');li.classList.toggle('done',on);
+    if(on&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+    setTimeout(()=>{store.save(Object.assign({},it,{pagos:[],recEm:on?cur:null}));
+      if(on)flash(`${brl(+it.valor)} de ${it.nome} entrou no saldo de ${mname(cur).toLowerCase()}`)},calm()?0:380);
+  }else if(b.dataset.act==='tog'){
     const kk=key(it,cur),p=new Set(it.pagos||[]),on=!p.has(kk);on?p.add(kk):p.delete(kk);
     b.classList.toggle('on',on);b.classList.add('pop');li.classList.toggle('done',on);
     if(on&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}

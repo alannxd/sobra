@@ -18,10 +18,11 @@ paga fatura de cartão e às vezes empresta dinheiro para alguém.
 ## O que ele faz
 
 - **Sobra do mês:** entradas menos faturas e contas, com um anel mostrando quanto da renda já está comprometido e quanto já foi pago.
+- **Salário líquido calculado:** informe o salário bruto (CLT) e o app calcula INSS, Imposto de Renda (tabelas de 2026, com a isenção até R$ 5 mil), vale-transporte e outros descontos, e divide em adiantamento do dia 20 e restante do dia 5. Também dá para digitar direto o valor que cai na conta.
 - **Salário dividido:** recebe dia 20 e dia 5 do mês seguinte? Marque “Cai no mês seguinte” e o dinheiro do dia 5 paga as contas do mês anterior.
 - **Fatura conta no mês do gasto:** gastou em dezembro e a fatura vence em janeiro? Lance em dezembro com “Vence no mês seguinte”: ela entra na conta de dezembro e aparece nos vencimentos de janeiro.
 - **Faturas de cartão, contas fixas e parcelas:** contas que se repetem aparecem sozinhas todo mês; compras parceladas mostram 3/10, 4/10…
-- **Dinheiro a receber:** registre para quem você emprestou e veja quem está atrasado.
+- **Dinheiro a receber:** registre para quem você emprestou. Quando a pessoa paga, o valor vira saldo no mês em que voltou para você; atrasados aparecem no mês atual até serem pagos. Opcional: descontar da sobra o valor emprestado.
 - **Próximos vencimentos:** o que vence nos próximos 7 dias, com destaque para o que já venceu.
 - **Gráficos:** entradas × saídas dos últimos 6 meses, sobra mês a mês, para onde foi o dinheiro, parcelas que ainda vêm pela frente, faturas por cartão e quem te deve. Todos têm “Ver em tabela”.
 - **Categorias:** crie as suas, com cor, ícone e limite por mês (o app avisa quando passar).
